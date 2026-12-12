@@ -22,14 +22,14 @@ class _Fix(BaseModel):
 
 class Violation(BaseModel):
     cell: Any  # TODO handle notebook output
-    code: str
+    code: str | None
     end_location: _Location
     file_name: str = Field(alias="filename")
     fix: _Fix | None
     location: _Location
     message: str
-    noqa_row: int
-    url: str
+    noqa_row: int | None
+    url: str | None
 
 
 class _ViolationList(RootModel):
