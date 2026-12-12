@@ -1,3 +1,5 @@
+"""Inspect a project with the local Ruff executable."""
+
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +18,8 @@ from ruff_parse.models.rule import Rule, parse_rules
 
 
 class Ruff(NamedTuple):
+    """Ruff version, catalog and project settings."""
+
     version: Version
     all_rules: list[Rule]
     configured_rules: ConfiguredRules | None
@@ -24,13 +28,13 @@ class Ruff(NamedTuple):
 def parse_all(
     project_path: Path,
     ruff_config_path: Path | None = None,
-    default_config_if_missing: bool = True,
+    default_config_if_missing: bool = True,  # noqa: FBT001, FBT002 - positional API
 ) -> Ruff:
-    """Runs ruff locally and returns its version, configured rules and known rules."""
+    """Run Ruff locally and return its version, configured rules and known rules."""
     try:
         ruff_version = Version(
             subprocess.run(
-                ["ruff", "--version"],
+                ["ruff", "--version"],  # noqa: S607 - use Ruff on PATH
                 check=True,
                 text=True,
                 capture_output=True,
@@ -45,7 +49,7 @@ def parse_all(
     # Now when ruff is found, assume the following commands will run properly
     rules = parse_rules(
         subprocess.run(
-            ("ruff", "rule", "--all", "--output-format=json"),
+            ("ruff", "rule", "--all", "--output-format=json"),  # noqa: S607 - use Ruff on PATH
             check=True,
             text=True,
             capture_output=True,

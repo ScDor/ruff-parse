@@ -1,3 +1,5 @@
+"""Ruff rule metadata."""
+
 import json
 from enum import Enum
 from pathlib import Path
@@ -7,12 +9,15 @@ from pydantic import BaseModel, Field, RootModel
 
 
 class FixAvailability(Enum):
+    """Availability of automatic fixes."""
+
     ALWAYS = "Fix is always available."
     SOMETIMES = "Fix is sometimes available."
     NOT = "Fix is not available."
 
     @property
     def one_word(self) -> str:
+        """Return a short label for display."""
         match self:
             case FixAvailability.ALWAYS:
                 return "Always"
@@ -25,7 +30,11 @@ class FixAvailability(Enum):
 
 
 class Rule(BaseModel):
+    """A coded rule from the Ruff catalog."""
+
     class Config:
+        """Keep rule objects immutable."""
+
         frozen = True
         use_enum_values: Literal[True]
 
@@ -39,6 +48,7 @@ class Rule(BaseModel):
     preview: bool
 
     def as_dict(self) -> dict[str, Any]:
+        """Return the summary columns for display."""
         return {
             "Code": self.code,
             "Name": self.name,
@@ -49,15 +59,19 @@ class Rule(BaseModel):
 
     @property
     def is_fixable(self) -> bool:
+        """Check whether Ruff can fix some instances."""
         return self.fix in {FixAvailability.ALWAYS, FixAvailability.SOMETIMES}
 
 
 class RuleList(RootModel):
+    """Validate a JSON array of rules."""
+
     root: list[Rule]
 
 
 def parse_rules(output: str) -> set[Rule]:
+    """Parse rule metadata from JSON."""
     Path("aaa.json").write_text(output)
     output = json.dumps(json.loads(output)[:3])
-    print(output)
+    print(output)  # noqa: T201 - preserve existing stdout behavior
     return set(RuleList.model_validate_json(output).root)

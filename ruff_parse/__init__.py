@@ -1,3 +1,5 @@
+"""Parse Ruff rules, configuration and violations."""
+
 from ruff_parse.models.configured_rules import (
     ConfiguredRules,
     parse_configured_rules,

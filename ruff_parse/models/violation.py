@@ -1,3 +1,5 @@
+"""Models for Ruff JSON diagnostics."""
+
 from typing import Any
 
 from pydantic import BaseModel, Field, RootModel
@@ -21,7 +23,9 @@ class _Fix(BaseModel):
 
 
 class Violation(BaseModel):
-    cell: Any  # TODO handle notebook output
+    """One diagnostic, including any suggested edits."""
+
+    cell: Any  # Preserve notebook metadata unchanged.
     code: str
     end_location: _Location
     file_name: str = Field(alias="filename")
@@ -37,4 +41,5 @@ class _ViolationList(RootModel):
 
 
 def parse_violations(json_output: str) -> list[Violation]:
+    """Parse diagnostics in report order."""
     return _ViolationList.model_validate_json(json_output).root

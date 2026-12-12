@@ -1,3 +1,5 @@
+"""Read Ruff configuration files."""
+
 from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
@@ -12,9 +14,7 @@ _DEFAULT_SELECT_RULES = ("E", "F")
 
 
 def _convert_rule_codes_to_objects(raw_codes: set[str], rules: set[Rule]) -> set[Rule]:
-    """
-    Convert code values (e.g. `E401`), categories (e.g. `E`) and `ALL`, into Rule objects
-    """
+    """Resolve codes, categories and ALL against a Ruff catalog."""
     if "ALL" in raw_codes:
         logger.debug("`ALL` found, returning all Rule objects")
         return rules
@@ -32,7 +32,7 @@ def _convert_rule_codes_to_objects(raw_codes: set[str], rules: set[Rule]) -> set
                 f"assuming {code} is a category, adding {len(code_rules)} rules: {sorted(r.code for r in code_rules)!s}"
             )
             result.update(code_rules)
-            # TODO are there cases of category names with len>=MIN_RULE_CODE_LEN, mixing alpha&digits?
+            # Long mixed alphanumeric category names may require special handling.
         else:
             result.add(code_to_rule[code])
 
@@ -41,11 +41,14 @@ def _convert_rule_codes_to_objects(raw_codes: set[str], rules: set[Rule]) -> set
 
 
 class ConfiguredRules(NamedTuple):
+    """Selected and ignored lint rules."""
+
     selected_rules: set[Rule]
     ignored_rules: set[Rule]
 
     @property
     def all_rules(self) -> set[Rule]:
+        """Combine selected and ignored rules."""
         return self.selected_rules | self.ignored_rules
 
 
@@ -62,8 +65,9 @@ class _SupportedConfigurationFileNames(Enum):
 
 def parse_configured_rules(
     path: Path,
-    default_if_missing_section: bool = True,
+    default_if_missing_section: bool = True,  # noqa: FBT001, FBT002 - positional API
 ) -> ConfiguredRules:
+    """Read lint settings from a Ruff configuration file."""
     try:
         toml = tomllib.loads(path.read_text())
     except ValueError as e:

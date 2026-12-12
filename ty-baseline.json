@@ -1,0 +1,57 @@
+{
+  "version": 0,
+  "files": {
+    "ruff_parse/main.py": [
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 30,
+        "endColumn": 35,
+        "lineCount": 1
+      }
+    ],
+    "ruff_parse/models/configured_rules.py": [
+      {
+        "rule": "import-not-found",
+        "startColumn": 7,
+        "endColumn": 14,
+        "lineCount": 1
+      },
+      {
+        "rule": "invalid-argument-type",
+        "startColumn": 4,
+        "endColumn": 45,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-argument",
+        "startColumn": 11,
+        "endColumn": 5,
+        "lineCount": 4
+      },
+      {
+        "rule": "unknown-argument",
+        "startColumn": 8,
+        "endColumn": 57,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-argument",
+        "startColumn": 15,
+        "endColumn": 57,
+        "lineCount": 1
+      },
+      {
+        "rule": "unknown-argument",
+        "startColumn": 8,
+        "endColumn": 57,
+        "lineCount": 1
+      },
+      {
+        "rule": "missing-argument",
+        "startColumn": 15,
+        "endColumn": 57,
+        "lineCount": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+min_version = "2026.12.7"
+
+[settings]
+npm.package_manager = "npm"
+
+[tasks.build]
+run = """
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+uv build --out-dir "$out"
+uv run --locked python -I - "$out"/*.whl <<'PY'
+import sys
+from pathlib import Path
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as wheel:
+    for source in Path("ruff_parse").rglob("*.py"):
+        wheel.getinfo(source.as_posix())
+    if corrupt := wheel.testzip():
+        sys.exit(f"Corrupt wheel member {corrupt}")
+PY
+"""
+
+[tasks.check]
+run = "uv sync --locked && hk check --all"
+
+[tasks.fix]
+run = "hk fix --no-stage"
+
+[tasks.focus]
+run = """
+#!/bin/sh
+if [ "$#" -eq 0 ]; then
+  set -- --staged
+else
+  set -- --stash none -- "$@"
+fi
+hk run pre-commit --check --no-stage "$@"
+"""
+
+[tasks.install-hooks]
+run = "uv sync --locked && hk install --mise"
+
+[tasks.test]
+run = "uv run --locked pytest"
+
+[tools]
+hk = "2.16.0"
+node = "24.22.3"
+"npm:jscpd" = "5.4.3"
+pkl = "0.33.1"
+python = "3.12.14"
+uv = "0.13.9"

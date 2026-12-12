@@ -1,63 +1,48 @@
 [build-system]
-build-backend = "poetry.core.masonry.api"
-requires = ["poetry-core"]
+build-backend = "uv_build"
+requires = ["uv_build>=0.13.9,<0.14"]
 
-[tool.poetry]
-authors = ["ScDor <18174994+ScDor@users.noreply.github.com>"]
-description = ""
+[dependency-groups]
+dev = [
+  "pre-commit-hooks>=6", # Standalone JSON, YAML and TOML validators only.
+  "pytest>=9",
+  "ruff>=0.17.7",
+  "toml-sort>=0.23.1",
+  "ty>=0.0.1",
+]
+
+[project]
+authors = [{ email = "18174994+ScDor@users.noreply.github.com", name = "ScDor" }]
+dependencies = [
+  "loguru>=0.7.2,<0.8",
+  "packaging>=24.1,<25",
+  "pydantic>=2.8.2,<3",
+]
 license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 name = "ruff_parse"
-packages = [{include = "ruff_parse"}]
 readme = "README.md"
+requires-python = ">=3.10,<4"
 version = "0.1.0"
 
-[tool.poetry.dependencies]
-loguru = "^0.7.2"
-packaging = "^24.1"
-pydantic = "^2.8.2"
-python = "^3.10"
-
-[tool.poetry.group.dev.dependencies]
-pre-commit = "^3.7.1"
-
 [tool.ruff.lint]
-ignore = [
-  "ANN",
-  "COM812",
-  "D",
-  "DTZ",
-  "E501",
-  "EM101",
-  "EM102",
-  "FA",
-  "FBT001",
-  "FBT002",
-  "FIX002",
-  "G003",
-  "G004",
-  "INP001",
-  "ISC001",
-  "PD901",
-  "PLR0913",
-  "S113",
-  "S501",
-  "S603",
-  "S607",
-  "TD002",
-  "TD003",
-  "TD004",
-  "TRY003",
-]
+# Use the repository license, formatter wrapping and one consistent docstring style.
+ignore = ["COM812", "CPY001", "D203", "D213", "E501"]
 select = ["ALL"]
 
-[tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["typer.Argument", "typer.Option"]
-
 [tool.ruff.lint.per-file-ignores]
-"__init__.py" = ["F401"]
+# Public re-exports.
+"ruff_parse/__init__.py" = ["F401"]
+# Namespace directories and pytest assertions.
+"ruff_parse/models/*.py" = ["INP001"]
+# Keep existing inline ValueError messages in the configuration parser.
+"ruff_parse/models/configured_rules.py" = ["EM102", "TRY003"]
+"tests/*.py" = ["INP001", "S101"]
 
 [tool.tomlsort]
 all = true
 ignore_case = true
-in_place = true
 trailing_comma_inline_array = true
+
+[tool.uv.build-backend]
+module-root = ""
